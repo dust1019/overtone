@@ -1,0 +1,33 @@
+.local-entity-page.collection-page { gap: 24px; }
+.local-entity-page > [tabindex="0"]:focus-visible { outline-offset: 4px; border-radius: 8px; }
+
+.local-artist-tracks-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 12px 0 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  text-align: start;
+  font-size: .875rem;
+}
+.local-artist-tracks-toggle:hover { color: var(--text); }
+
+.local-artist-albums > header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 12px; }
+.local-artist-albums h2 { margin: 0; font-size: 1.125rem; }
+.local-artist-albums > header span { color: var(--muted); font-size: .85rem; }
+.local-artist-albums .entity-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 145px), 1fr)); gap: 22px 20px; margin-top: 0; }
+.local-artist-albums .entity-card-identity { gap: 8px; }
+.local-artist-albums .entity-card-identity .cover { border-radius: 5px; }
+.local-artist-albums .entity-card-identity strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: .875rem; }
+
+@media (max-width: 760px) {
+  .local-entity-page.collection-page { gap: 20px; }
+  .local-artist-albums .entity-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 18px 14px; }
+}

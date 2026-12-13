@@ -1,0 +1,66 @@
+.login-page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding-block: max(76px, calc(var(--safe-top) + 64px)) max(96px, calc(var(--safe-bottom) + 88px));
+  padding-inline: max(24px, var(--safe-left)) max(24px, var(--safe-right));
+  background: var(--background);
+}
+
+.login-page > .entry-actions {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--safe-top) + 12px);
+  inset-inline-end: calc(var(--safe-right) + 16px);
+}
+
+.windows-shell .login-page > .entry-actions {
+  inset-block-start: env(titlebar-area-y, 0px);
+  inset-inline-end: calc(var(--caption-inset) + 12px);
+  -webkit-app-region: no-drag;
+}
+
+.login-content {
+  display: grid;
+  justify-items: center;
+  gap: clamp(36px, 6vh, 56px);
+  width: min(100%, 336px);
+}
+
+.login-brand { max-width: 100%; }
+.login-brand .overtone-lockup {
+  width: clamp(182px, 27vw, 248px);
+  max-width: 100%;
+  height: auto;
+}
+
+.login-form, .login-field { display: grid; min-width: 0; }
+.login-form { width: 100%; gap: 14px; }
+.login-field { gap: 8px; }
+.login-field label { color: var(--muted); font-size: .94rem; font-weight: 600; }
+.login-form .login-field input {
+  min-height: 50px;
+  padding-inline: 14px;
+  border-color: var(--control-line, #6e6e73);
+  border-radius: 11px;
+  background: var(--panel);
+  font-size: 16px;
+}
+.login-form .login-field input::placeholder { color: var(--muted); opacity: 1; }
+.login-form .primary-button {
+  width: 100%;
+  min-height: 50px;
+  justify-content: center;
+  border-radius: 11px;
+}
+.login-form .error-state { overflow-wrap: anywhere; }
+
+@media (max-height: 540px) {
+  .login-page { padding-block-end: max(28px, calc(var(--safe-bottom) + 16px)); }
+  .login-content { gap: 26px; }
+}
+
+@media (forced-colors: active) {
+  .login-form .login-field input { border-color: ButtonText; }
+}

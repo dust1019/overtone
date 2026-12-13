@@ -1,0 +1,32 @@
+/* Xiaomi's unmodified WOFF2 files, embedded for the desktop app and Web UI. */
+@font-face {
+  font-family: "MiSans";
+  src: url("./assets/fonts/MiSans-Regular.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "MiSans";
+  src: url("./assets/fonts/MiSans-Semibold.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+html:not([data-android-theme]) {
+  font-family: "MiSans", "Noto Sans CJK SC", system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Shared surfaces keep their original sizes; only the faces and weights change. */
+html:not([data-android-theme]) :is(h1, h2, h3, h4, .track-title, .playing-summary strong, .queue-song-details strong) {
+  font-weight: 600;
+}
+
+html:not([data-android-theme]) :is(.track-artist, .track-duration, .queue-byline, .playing-summary small, .connection-address) {
+  font-weight: 400;
+}
+
+.misans-credit { margin-block-start: 8px; font-size: .8rem; }

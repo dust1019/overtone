@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp" android:height="64dp" android:viewportWidth="100" android:viewportHeight="100">
+    <path android:fillColor="@color/overtone_icon_background"
+        android:pathData="M22.5,0 H77.5 A22.5,22.5 0,0 1,100 22.5 V77.5 A22.5,22.5 0,0 1,77.5 100 H22.5 A22.5,22.5 0,0 1,0 77.5 V22.5 A22.5,22.5 0,0 1,22.5 0 Z"/>
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.7" android:scaleY="0.7">
+        <path android:fillColor="@color/overtone_icon_ink" android:pathData="@string/overtone_wave_path"/>
+    </group>
+</vector>

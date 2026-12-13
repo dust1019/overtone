@@ -1,0 +1,220 @@
+.playlist-page.collection-page { gap: 12px; }
+
+.playlist-page-nav {
+  display: flex;
+  min-height: 44px;
+  justify-content: space-between;
+  align-items: center;
+}
+.playlist-page .playlist-back {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  min-width: 44px;
+  gap: 4px;
+  padding-inline: 4px 12px;
+  border-radius: 10px;
+  font-size: .9rem;
+}
+.playlist-page :is(.playlist-back, .playlist-manage, .playlist-shuffle) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.playlist-page .playlist-manage-desktop { display: none; }
+
+.playlist-hero {
+  display: grid;
+  grid-template-areas: 'cover title' 'actions actions';
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px 12px;
+}
+.playlist-hero .playlist-cover {
+  grid-area: cover;
+  width: var(--mobile-detail-cover-size);
+  border-radius: 12px;
+}
+.playlist-identity {
+  grid-area: title;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.playlist-identity h1 {
+  font-size: clamp(1.45rem, 4vw, 1.8rem);
+  font-weight: 750;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.playlist-identity p { font-size: .88rem; font-variant-numeric: tabular-nums; }
+.playlist-hero-actions { grid-area: actions; display: flex; gap: 8px; align-items: center; }
+.playlist-hero-actions .playlist-play { flex: 1; min-height: 44px; }
+.playlist-hero-actions .playlist-shuffle { border: 1px solid var(--line); border-radius: 10px; }
+.playlist-hero .playlist-manage { grid-area: manage; }
+
+.playlist-page .playlist-toolbar { justify-content: space-between; }
+.playlist-page .playlist-toolbar > button { min-height: 44px; }
+.playlist-selection-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: .88rem;
+}
+.playlist-selection-actions > button { min-height: 44px; }
+.playlist-track-header { display: none; }
+
+.playlist-page .playlist-track {
+  --playlist-track-cover-size: var(--catalog-thumbnail-size, 44px);
+  display: grid;
+  grid-template-areas: 'cover title actions';
+  grid-template-columns: var(--playlist-track-cover-size) minmax(0, 1fr) auto;
+  align-content: center;
+  column-gap: 8px;
+  row-gap: 3px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 8px;
+}
+.playlist-page .playlist-track:has(.playlist-track-position input) {
+  grid-template-areas: 'position cover title actions';
+  grid-template-columns: 44px var(--playlist-track-cover-size) minmax(0, 1fr) auto;
+}
+.playlist-page .playlist-track.current {
+  background: var(--selection);
+  box-shadow: inset 2px 0 var(--accent);
+}
+.playlist-track .playlist-track-position {
+  grid-area: position;
+  display: none;
+  justify-items: center;
+  color: var(--muted);
+  font-size: .85rem;
+  font-variant-numeric: tabular-nums;
+}
+.playlist-track .playlist-track-position:has(input) { display: grid; }
+.playlist-track-position label {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.playlist-track-position label:hover { background: var(--hover); }
+.playlist-track-position input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.playlist-track .track-main { display: contents; }
+.playlist-page .playlist-track :is(.track-cover, .track-cover .cover) { width: var(--playlist-track-cover-size); }
+.playlist-track .track-cover { grid-area: cover; }
+.playlist-track .track-info { grid-area: title; }
+.playlist-track .track-title { line-height: 1.3; }
+.playlist-track .track-artist { line-height: 1.25; }
+.playlist-track .track-album { display: none; }
+.playlist-track .track-duration { display: block; color: var(--muted); font-size: .78rem; }
+.playlist-track .track-actions { grid-area: actions; gap: 0; justify-self: end; }
+.playlist-page .playlist-track .track-actions > .icon-button { width: 44px; height: 44px; opacity: 1; }
+
+.playlist-dialog .modal-inner { justify-items: stretch; }
+.playlist-dialog .modal-header h2 { min-width: 0; overflow-wrap: anywhere; }
+.playlist-dialog .modal-header .icon-button { width: 44px; height: 44px; }
+.playlist-dialog .playlist-menu-actions { display: grid; gap: 4px; }
+.playlist-dialog .playlist-menu-actions > :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.playlist-dialog .playlist-menu-actions > :is(button, a):hover,
+.playlist-dialog .playlist-menu-actions > button[aria-pressed='true'] { background: var(--hover); }
+.playlist-dialog .playlist-menu-actions > button[aria-pressed='true'] { font-weight: 700; }
+.playlist-dialog .playlist-menu-actions > button > svg:last-child:not(:first-child) { margin-inline-start: auto; color: var(--accent); }
+.playlist-menu-album {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.playlist-menu-album .metadata-link { display: inline-flex; min-height: 44px; align-items: center; }
+
+@media (max-width: 760px) {
+  .app-header .playlist-shell-back { display: none; }
+  dialog.playlist-dialog.bottom-sheet { max-height: min(85dvh, 670px); }
+  dialog.playlist-dialog.bottom-sheet .modal-inner { padding-bottom: calc(16px + var(--safe-bottom)); }
+}
+
+.android-layout .app-header .playlist-shell-back { display: none; }
+.android-layout dialog.playlist-dialog.bottom-sheet {
+  inset: auto 0 0;
+  width: min(100%, 560px);
+  max-width: none;
+  max-height: min(85dvh, 670px);
+  margin: 0 auto;
+  border-radius: 18px 18px 0 0;
+}
+.android-layout dialog.playlist-dialog.bottom-sheet .modal-inner { padding-bottom: calc(16px + var(--safe-bottom)); }
+
+@media (min-width: 761px) {
+  .playlist-page:not(.android-layout *) {
+    --playlist-columns: 44px minmax(0, 2.25fr) minmax(54px, 1.2fr) 44px 88px;
+    --playlist-column-gap: clamp(6px, 1vw, 16px);
+  }
+  .playlist-page:not(.android-layout *) .playlist-page-nav { display: none; }
+  .playlist-page:not(.android-layout *) .playlist-manage-desktop { display: inline-grid; align-self: start; }
+  .playlist-page:not(.android-layout *) .playlist-hero {
+    grid-template-areas: 'cover title manage' 'cover actions manage';
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 16px;
+    padding-block: 8px 4px;
+  }
+  .playlist-page:not(.android-layout *) .playlist-hero .playlist-cover { width: clamp(88px, 9vw, 112px); }
+  .playlist-page:not(.android-layout *) .playlist-identity { align-self: end; }
+  .playlist-page:not(.android-layout *) .playlist-identity h1 { font-size: clamp(1.8rem, 3.2vw, 2.3rem); }
+  .playlist-page:not(.android-layout *) .playlist-hero-actions { align-self: start; }
+  .playlist-page:not(.android-layout *) .playlist-play { flex: 0 0 auto; }
+  .playlist-page:not(.android-layout *) .playlist-toolbar { justify-content: flex-end; }
+  .playlist-page:not(.android-layout *) :is(.playlist-track-header, .playlist-track) {
+    display: grid;
+    grid-template-columns: var(--playlist-columns);
+    column-gap: var(--playlist-column-gap);
+    padding-inline: 8px;
+  }
+  .playlist-page:not(.android-layout *) .playlist-track-header {
+    align-items: center;
+    min-height: 36px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+  }
+  .playlist-track-header :is(:first-child, :last-child) { text-align: center; }
+  .playlist-track-header :nth-child(4) { text-align: end; }
+  .playlist-page:not(.android-layout *) .playlist-track {
+    grid-template-areas: 'position title album duration actions';
+    min-height: 56px;
+    padding-block: 6px;
+  }
+  .playlist-page:not(.android-layout *) .playlist-track .track-main {
+    grid-area: title;
+    display: flex;
+    gap: 8px;
+    min-height: 0;
+    padding: 0;
+  }
+  .playlist-page:not(.android-layout *) .playlist-track .track-info { align-self: center; }
+  .playlist-page:not(.android-layout *) .playlist-track .playlist-track-position { display: grid; }
+  .playlist-page:not(.android-layout *) .playlist-track-position:not(:has(input)) ~ .track-main .track-title-line .playing-bars { display: none; }
+  .playlist-page:not(.android-layout *) .playlist-track .track-album { grid-area: album; display: block; width: auto; }
+  .playlist-page:not(.android-layout *) .playlist-track .track-duration { grid-area: duration; text-align: end; }
+}

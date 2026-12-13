@@ -1,0 +1,150 @@
+/* Android-only surface and controls tuning. */
+html[data-android-theme="dark"] {
+  color-scheme: dark;
+  --background: #101012;
+  --sidebar: #151517;
+  --panel: #202022;
+  --dock: var(--panel);
+  --selection: #303033;
+  --hover: #29292c;
+  --line: #38383b;
+  --control-line: #7b7b80;
+  --rail: #7b7b80;
+  --text: #f2f2f4;
+  --muted: #b0b0b4;
+  --accent: #f1f1f2;
+  --accent-fill: #efeff0;
+  --accent-hover: #fff;
+  --accent-text: #171719;
+  --play-fill: var(--accent-fill);
+  --play-text: var(--accent-text);
+  --danger: #ebebed;
+  --overlay: rgb(10 10 11 / 72%);
+  --fixed-shadow: 0 -8px 28px rgb(0 0 0 / 20%);
+}
+
+html[data-android-theme] {
+  --floating-fill: var(--panel);
+  --floating-blur: none;
+  --art-opacity: 0;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    html[data-android-theme] {
+      --floating-fill: color-mix(in srgb, var(--panel) 94%, transparent);
+      --floating-blur: blur(10px);
+      --art-opacity: .06;
+    }
+  }
+}
+
+html[data-android-theme] .playing-art-background { opacity: var(--art-opacity); filter: grayscale(1); }
+html[data-android-theme] .overtone-hero { box-shadow: inset 0 0 0 1px var(--line); }
+
+.android-layout .app-workspace {
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+}
+.android-layout .app-workspace > .app-header {
+  min-height: calc(56px + var(--safe-top));
+  padding-block: max(7px, var(--safe-top)) 6px;
+  background: transparent;
+  box-shadow: none;
+}
+.android-layout .overtone-entity-meta { padding-inline: 0; border-color: transparent; background: transparent; }
+
+.app-layout.android-layout {
+  --android-dock-height: 0px;
+  --android-nav-height: 56px;
+  --footer-height: calc(var(--android-nav-height) + var(--android-dock-height) + var(--safe-bottom));
+}
+.app-layout.android-layout.android-with-playback { --android-dock-height: 72px; }
+.android-layout .bottom-shell {
+  background: var(--sidebar);
+  box-shadow: none;
+  border-top: 0;
+}
+.android-layout .bottom-shell::before { content: none; }
+.android-layout .bottom-shell .mobile-nav {
+  height: var(--android-nav-height);
+  margin: 0;
+  border-top: 1px solid var(--line);
+}
+.android-layout .bottom-shell .mobile-nav .nav-link.is-active {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+.android-layout .bottom-shell .mobile-nav .nav-link.is-active::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block-start: 4px;
+  inset-inline-start: calc(50% - 23px);
+  width: 46px;
+  height: 27px;
+  border-radius: 999px;
+  background: var(--selection);
+}
+.android-layout .bottom-shell .compact-playback-bar {
+  height: var(--android-dock-height);
+  margin: 0;
+  padding: 0 max(var(--page-inline), var(--safe-right)) 0 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--panel);
+}
+.android-layout .compact-playback-bar .now-playing-button { gap: 8px; }
+.android-layout .compact-playback-bar .now-playing-button .cover {
+  border-radius: 0;
+  isolation: isolate;
+}
+.android-layout .compact-playback-bar .bar-favorites { display: none; }
+.android-layout .compact-playback-bar .bar-compact {
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, calc(6vw - 15px), 12px);
+}
+.android-layout .compact-playback-bar .bar-compact .play-button { flex: none; border-radius: 50%; }
+.android-layout .android-dock-progress {
+  position: absolute;
+  z-index: 2;
+  inset: -15px 0 auto;
+  height: 32px;
+  touch-action: none;
+}
+.android-dock-progress::-webkit-slider-runnable-track { height: 2px; border-radius: 0; }
+.android-dock-progress::-moz-range-track { height: 2px; border-radius: 0; }
+.android-dock-progress::-webkit-slider-thumb { width: 9px; height: 9px; margin-top: -3.5px; }
+.android-dock-progress::-moz-range-thumb { width: 9px; height: 9px; }
+.android-dock-progress:disabled::-webkit-slider-thumb { opacity: 0; }
+.android-dock-progress:disabled::-moz-range-thumb { opacity: 0; }
+
+
+html[data-android-theme] :is(.provider-badge, .source-badge) {
+  background: var(--selection);
+  border-color: var(--line);
+}
+
+/* Use glyphs and fills for normal actions; reserve lines for inputs and keyboard focus. */
+html[data-android-theme] :is(.global-search, .search-field) { border-color: var(--control-line); }
+html[data-android-theme] :is(.login-form, .settings-page, .modal, .route-popover)
+  :is(input:not([type="range"]), textarea, select) { border-color: var(--control-line); }
+html[data-android-theme] :is(input, textarea)::placeholder { color: var(--muted); opacity: 1; }
+html[data-android-theme] :is(input, select, textarea) { accent-color: var(--accent-fill); }
+html[data-android-theme] :is(.global-search, .search-field):focus-within { border-color: var(--accent); }
+html[data-android-theme] .android-layout .header-actions { gap: 6px; }
+html[data-android-theme] .secondary-button { border-color: transparent; background: var(--hover); }
+html[data-android-theme] .secondary-button:is(:hover, :active, [aria-pressed=true]):not(:disabled) { background: var(--selection); }
+html[data-android-theme] .entity-grid:not(.entity-list) .entity-card-action .icon-button { box-shadow: none; }
+html[data-android-theme] .tabs { border-color: transparent; }
+html[data-android-theme] .connection-lines li[aria-current=true] .connection-mark {
+  border-color: transparent; background: var(--selection);
+}
+
+@media (forced-colors: active) {
+  html[data-android-theme] { --floating-fill: Canvas; --floating-blur: none; --art-opacity: 0; }
+  html[data-android-theme] .connection-badge[data-state="reachable"] { color: CanvasText; }
+}

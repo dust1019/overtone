@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="100" android:viewportHeight="100">
+    <!-- A 50.4dp mark fills 70% of the adaptive icon's 72dp visible viewport. -->
+    <group android:pivotX="50" android:pivotY="50" android:scaleX="0.467" android:scaleY="0.467">
+        <path android:fillColor="@color/overtone_icon_ink" android:pathData="@string/overtone_wave_path"/>
+    </group>
+</vector>

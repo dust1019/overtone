@@ -1,0 +1,79 @@
+import groovy.json.JsonOutput
+
+plugins {
+    id 'com.android.application'
+}
+
+def deploymentOrigin = System.getenv('MYMUSIC_ANDROID_SERVER_ORIGIN') ?: 'https://music.example.com:8443'
+def deploymentUri = new URI(deploymentOrigin)
+if (deploymentUri.scheme != 'https' || !deploymentUri.host || deploymentUri.userInfo ||
+    !['', '/'].contains(deploymentUri.path) || deploymentUri.query != null || deploymentUri.fragment != null) {
+    throw new GradleException('MYMUSIC_ANDROID_SERVER_ORIGIN must be an HTTPS origin')
+}
+
+def signingEnvironment = [
+    'MYMUSIC_ANDROID_KEYSTORE',
+    'MYMUSIC_ANDROID_STORE_PASSWORD',
+    'MYMUSIC_ANDROID_KEY_ALIAS',
+    'MYMUSIC_ANDROID_KEY_PASSWORD',
+]
+def signingValues = signingEnvironment.collect { System.getenv(it) }
+def hasReleaseSigning = signingValues.every { it }
+if (signingValues.any { it } && !hasReleaseSigning) {
+    throw new GradleException('Set all four MyMusic Android signing environment variables together')
+}
+
+android {
+    namespace = 'us.acekor.mymusic'
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId = 'us.acekor.mymusic'
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = (System.getenv('MYMUSIC_ANDROID_VERSION_CODE') ?: '1').toInteger()
+        versionName = System.getenv('MYMUSIC_ANDROID_VERSION_NAME') ?: '1.0.0'
+        buildConfigField 'String', 'SERVER_ORIGIN', JsonOutput.toJson(deploymentOrigin)
+        buildConfigField 'String', 'LAN_ORIGIN', JsonOutput.toJson('http://192.168.50.20:38222')
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile = file(signingValues[0])
+                storePassword = signingValues[1]
+                keyAlias = signingValues[2]
+                keyPassword = signingValues[3]
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    implementation "androidx.appcompat:appcompat:${androidxAppCompatVersion}"
+    implementation "androidx.core:core-splashscreen:${coreSplashScreenVersion}"
+    implementation 'androidx.media3:media3-exoplayer:1.9.4'
+    implementation 'androidx.media3:media3-session:1.9.4'
+    implementation 'androidx.media3:media3-datasource-okhttp:1.9.4'
+}
+
+apply from: 'capacitor.build.gradle'

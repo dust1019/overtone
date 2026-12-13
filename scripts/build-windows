@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Build a per-user Windows x64 installer using Linux NSIS and the official Electron runtime."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import struct
+import subprocess
+import tempfile
+import zipfile
+
+ELECTRON = "45.7.0"
+ARCHIVE_SHA256 = "911cf1d9f6f0af55971f53a3e316b5c22706eaba6c54095f976446932c3cfd82"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def embedded_signature(path):
+    """Check for an embedded WIN_CERTIFICATE before asking Windows to verify trust."""
+    with path.open("rb") as exe:
+        if exe.read(2) != b"MZ":
+            return False
+        exe.seek(0x3c)
+        entry = exe.read(4)
+        if len(entry) != 4:
+            return False
+        exe.seek(int.from_bytes(entry, "little"))
+        coff = exe.read(24)
+        if len(coff) != 24 or coff[:4] != b"PE\0\0":
+            return False
+        header = exe.read(int.from_bytes(coff[20:22], "little"))
+        magic = int.from_bytes(header[:2], "little")
+        directories = {0x10b: 96, 0x20b: 112}.get(magic)
+        if not directories or len(header) < directories + 40:
+            return False
+        if int.from_bytes(header[directories - 4:directories], "little") < 5:
+            return False
+        offset, size = struct.unpack_from("<II", header, directories + 32)
+        if offset < exe.tell() or offset % 8 or size < 8 or offset + size > os.fstat(exe.fileno()).st_size:
+            return False
+        exe.seek(offset)
+        length, revision, kind = struct.unpack("<IHH", exe.read(8))
+        return 8 < length <= size and revision == 0x0200 and kind == 0x0002
+
+
+def sign_verified(path, signer, signtool):
+    path = path.resolve()
+    subprocess.run([signer, str(path)], check=True)
+    if not embedded_signature(path):
+        raise SystemExit(f"Signing did not produce an embedded Authenticode signature for {path.name}.")
+    subprocess.run([signtool, "verify", "/pa", "/all", "/tw", str(path)], check=True)
+
+
+def build():
+    parser = argparse.ArgumentParser(description=__doc__, epilog=(
+        "The signer receives the absolute local PE path and replaces it in place with a SHA-256, "
+        "RFC 3161 timestamped signature from your public-trust publisher. Keep credentials on the "
+        "signing host or hardware service. A remote SignTool wrapper must forward the exact file "
+        "and arguments to Windows SDK SignTool on a host with the normal Windows trust store and "
+        "propagate its exit code, including warnings. Environment defaults are "
+        "OVERTONE_AUTHENTICODE_SIGNER and OVERTONE_SIGNTOOL."))
+    parser.add_argument("version_code", type=int)
+    parser.add_argument("version_name")
+    parser.add_argument("--use-built-web", action="store_true", help="Package the already-built frontend/dist.")
+    parser.add_argument("--web-dist", type=Path, help="Package an explicitly supplied shared frontend build.")
+    parser.add_argument("--require-authenticode", action="store_true",
+                        help="Fail before building if a trusted Authenticode signing setup is missing.")
+    parser.add_argument("--authenticode-signer", default=os.environ.get("OVERTONE_AUTHENTICODE_SIGNER"),
+                        help="In-place signing executable called with a PE path; use a trusted publisher and timestamp.")
+    parser.add_argument("--signtool", default=os.environ.get("OVERTONE_SIGNTOOL"),
+                        help="Windows SDK SignTool, or a wrapper forwarding its arguments to a trusted Windows host.")
+    args = parser.parse_args()
+    signed = bool(args.require_authenticode or args.authenticode_signer or args.signtool)
+    if signed:
+        signer = shutil.which(args.authenticode_signer) if args.authenticode_signer else None
+        signtool = shutil.which(args.signtool or "signtool")
+        if not signer or not signtool:
+            parser.error("Authenticode requires an executable --authenticode-signer and Windows SDK --signtool verifier.")
+    if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", args.version_name) or not 1 <= args.version_code <= 65535:
+        parser.error("Use a numeric x.y.z and positive 16-bit version code.")
+    if any(int(part) > 65535 for part in args.version_name.split(".")):
+        parser.error("Windows version components must fit 16 bits.")
+    data = Path(os.environ.get("DATA_ROOT", "/data"))
+    cache = data / "cache/toolchains"
+    cache.mkdir(parents=True, exist_ok=True)
+    if not args.use_built_web and args.web_dist is None:
+        env = dict(os.environ)
+        env["PATH"] = f"{cache}/node/bin:" + env["PATH"]
+        subprocess.run(["npm", "run", "build"], cwd=ROOT / "frontend", env=env, check=True)
+    dist = args.web_dist or ROOT / "frontend/dist"
+    if not (dist / "index.html").is_file():
+        raise SystemExit("Build the shared Web client first.")
+    archive_name = f"electron-v{ELECTRON}-win32-x64.zip"
+    archive = cache / ("overtone-" + archive_name)
+    if not archive.exists() or digest(archive) != ARCHIVE_SHA256:
+        with tempfile.NamedTemporaryFile(dir=cache) as partial:
+            url = f"https://github.com/electron/electron/releases/download/v{ELECTRON}/{archive_name}"
+            subprocess.run(["curl", "-fLsS", "--retry", "3", "--max-time", "600", url, "-o", partial.name], check=True)
+            if digest(Path(partial.name)) != ARCHIVE_SHA256:
+                raise SystemExit("Electron runtime checksum mismatch.")
+            shutil.copyfile(partial.name, archive)
+    destination = data / "releases/candidates"
+    destination.mkdir(parents=True, exist_ok=True)
+    installer = destination / f"overtone-windows-{args.version_code}-setup.exe"
+    with tempfile.TemporaryDirectory(dir=destination, prefix=".windows-") as temp:
+        build_dir = Path(temp)
+        stage = build_dir / "runtime"
+        with zipfile.ZipFile(archive) as runtime:
+            runtime.extractall(stage)
+        app_exe = stage / "overtone.exe"
+        (stage / "electron.exe").rename(app_exe)
+        bundled_node = cache / "node/bin/node"
+        subprocess.run([str(bundled_node) if bundled_node.is_file() else "node",
+                        str(ROOT / "frontend/build-tools/windows-icon.mjs"),
+                        str(app_exe), str(ROOT / "desktop/overtone.ico")], check=True)
+        if signed:
+            sign_verified(app_exe, signer, signtool)
+        if (stage / "electron_wer.dll").is_file():
+            (stage / "electron_wer.dll").rename(stage / "overtone_wer.dll")
+        app = stage / "resources/app"
+        app.mkdir()
+        (app.parent / "default_app.asar").unlink(missing_ok=True)
+        for name in ["main.cjs", "transport.cjs", "offline.cjs", "update.cjs", "preload.cjs", "windows-shell.cjs",
+                     "taskbar-layout.cjs", "taskbar-probe.ps1", "taskbar-guard.cs", "windows-launch.cjs",
+                     "update-public.pem", "overtone.ico"]:
+            shutil.copy2(ROOT / "desktop" / name, app / name)
+        package = json.loads((ROOT / "desktop/package.json").read_text())
+        package.update(version=args.version_name, versionCode=args.version_code)
+        (app / "package.json").write_text(json.dumps(package, indent=2) + "\n")
+        shutil.copytree(dist, app / "dist")
+        launcher = build_dir / "overtone-launcher.exe"
+        subprocess.run(["makensis", "-V2", f"-DOUTPUT={launcher}", f"-DICON={app / 'overtone.ico'}",
+                        str(ROOT / "desktop/launcher.nsi")], check=True)
+        if signed:
+            sign_verified(launcher, signer, signtool)
+        output = build_dir / "overtone-setup.exe"
+        subprocess.run(["makensis", "-V2", f"-DVERSION={args.version_name}", f"-DCODE={args.version_code}",
+                        f"-DOUTPUT={output}", f"-DSTAGE={stage}", f"-DICON={app / 'overtone.ico'}", f"-DLAUNCHER={launcher}",
+                        str(ROOT / "desktop/setup.nsi")], check=True)
+        if not output.is_file() or output.stat().st_size < 1024**2:
+            raise SystemExit("Missing or incomplete Windows installer.")
+        if signed:
+            sign_verified(output, signer, signtool)
+        output.replace(installer)
+    print(f"{installer}\nSHA-256 {digest(installer)}")
+    print("Authenticode verified (Windows policy, timestamp)." if signed else "Authenticode unsigned.")
+
+
+if __name__ == "__main__":
+    build()

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
+repo="$PWD"
+data="${DATA_ROOT:-/data}"
+toolchains="$data/cache/toolchains"
+export PATH="$toolchains/node/bin:$PATH"
+export JAVA_HOME="${JAVA_HOME:-$toolchains/jdk}"
+export ANDROID_HOME="${ANDROID_HOME:-$toolchains/android-sdk}"
+export ANDROID_USER_HOME="${ANDROID_USER_HOME:-$toolchains/android-user}"
+export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$data/cache/mymusic-gradle}"
+export MYMUSIC_ANDROID_VERSION_CODE="${1:-1}"
+export MYMUSIC_ANDROID_VERSION_NAME="${2:-1.0.0}"
+export MYMUSIC_ANDROID_KEYSTORE="$data/signing/mymusic.p12"
+export MYMUSIC_ANDROID_KEY_ALIAS=mymusic
+MYMUSIC_ANDROID_STORE_PASSWORD="$(< "$data/signing/password")"
+export MYMUSIC_ANDROID_STORE_PASSWORD
+export MYMUSIC_ANDROID_KEY_PASSWORD="$MYMUSIC_ANDROID_STORE_PASSWORD"
+
+if [[ ! "$MYMUSIC_ANDROID_VERSION_CODE" =~ ^[1-9][0-9]*$ ]] || [[ ! "$MYMUSIC_ANDROID_VERSION_NAME" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    printf '%s\n' 'Use a positive versionCode and a major.minor.patch versionName.' >&2
+    exit 1
+fi
+
+cd frontend
+npm run build
+npm exec --no -- cap sync android
+cd android
+./gradlew --no-daemon :app:assembleRelease
+unset MYMUSIC_ANDROID_STORE_PASSWORD MYMUSIC_ANDROID_KEY_PASSWORD
+
+candidate="$data/releases/candidates/mymusic-$MYMUSIC_ANDROID_VERSION_CODE.apk"
+python3 "$repo/scripts/release-apk.py" check app/build/outputs/apk/release/app-release.apk \
+    --version-code "$MYMUSIC_ANDROID_VERSION_CODE" --version-name "$MYMUSIC_ANDROID_VERSION_NAME"
+install -d -m 0700 -- "$(dirname -- "$candidate")"
+install -m 0600 -- app/build/outputs/apk/release/app-release.apk "$candidate.part"
+mv -- "$candidate.part" "$candidate"
+printf 'Signed candidate: %s\n' "$candidate"

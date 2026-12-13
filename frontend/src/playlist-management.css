@@ -1,0 +1,13 @@
+.collection-owner { min-width: 0; display: inline-flex; align-items: center; gap: 7px; }
+.collection-owner .cover { width: 19px; height: 19px; border-radius: 50%; flex: 0 0 19px; font-size: 11px; }
+.collection-owner > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.collection-confirm .modal-inner { padding: 21px; justify-items: stretch; }
+.collection-confirm .modal-header h2 { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.collection-confirm .collection-rename { display: grid; gap: 14px; width: 100%; }
+.collection-confirm .collection-rename label, .collection-confirm .collection-rename input { width: 100%; min-width: 0; }
+.collection-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; justify-self: stretch; width: 100%; margin-top: 4px; }
+.collection-dialog-actions button { min-height: 44px; padding: 0 13px; }
+.collection-delete-button { background: #8b2338; color: #fff; border: 0; border-radius: 8px; font-weight: 600; }
+.collection-delete-button:disabled { opacity: .55; }
+.sidebar-playlist .collection-menu-trigger { width: 34px; min-width: 34px; height: 36px; }
+.collection-owned { position: relative; }

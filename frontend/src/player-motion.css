@@ -1,0 +1,26 @@
+.player-cover-flight {
+  position: fixed;
+  z-index: 9;
+  display: block;
+  margin: 0;
+  object-fit: cover;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+/* WAAPI paints the exit over this resting state. Keep it transparent when
+   the animation releases its fill and React has yet to remove the surface. */
+.playing-page[aria-hidden="true"],
+.queue-drawer[aria-hidden="true"],
+.touch-queue[aria-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing-page .lyric-lines button {
+    transition: color var(--motion-feedback) var(--motion-ease-out);
+  }
+}
+
+.playing-identity, .playing-caption .playing-song { position: relative; }

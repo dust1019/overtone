@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="MyMusicTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/overtone_window_background</item>
+    </style>
+    <style name="MyMusicSplash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/overtone_window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_mymusic</item>
+        <item name="postSplashScreenTheme">@style/MyMusicTheme</item>
+    </style>
+</resources>

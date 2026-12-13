@@ -1,0 +1,76 @@
+:root {
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --overlay-safe-top: var(--safe-top);
+}
+
+.windows-shell {
+  --overlay-safe-top: max(var(--safe-top), calc(env(titlebar-area-y, 0px) + env(titlebar-area-height, 44px)));
+  --caption-inset: max(0px, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 144px))));
+}
+
+.windows-shell :is(img, a) { -webkit-user-drag: none; }
+
+.windows-shell .app-header {
+  anchor-name: --window-header;
+  padding-inline-end: calc(var(--caption-inset) + 12px);
+}
+
+.windows-shell .app-header,
+.windows-shell .sidebar-brand {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.windows-shell :is(.app-header, .sidebar-brand) :is(a, button, input, form),
+.windows-shell dialog,
+.windows-shell body:has(dialog[open]) :is(.app-header, .sidebar-brand) {
+  -webkit-app-region: no-drag;
+}
+
+.windows-shell :is(.login-page, .startup)::before {
+  content: "";
+  position: fixed;
+  inset: 0 var(--caption-inset) auto 0;
+  height: env(titlebar-area-height, 44px);
+  -webkit-app-region: drag;
+}
+
+.queue-drawer {
+  padding-block-start: max(16px, var(--safe-top));
+  padding-inline: max(16px, var(--safe-left)) max(16px, var(--safe-right));
+}
+
+/* The native caption widgets sit above all renderer content. Start the
+   drawer below the full app toolbar, including when its height changes. */
+.windows-shell .queue-drawer {
+  top: max(70px, var(--overlay-safe-top));
+  top: max(var(--overlay-safe-top), anchor(--window-header bottom, 70px));
+}
+
+.windows-shell dialog.modal {
+  max-height: min(85dvh, 670px, calc(100dvh - 2 * var(--overlay-safe-top) - 12px));
+}
+
+.route-popover {
+  --panel-left-limit: max(12px, var(--safe-left) + 6px);
+  --panel-right-limit: max(12px, var(--safe-right) + 6px);
+  --panel-width: min(352px, 100vw - max(35px, var(--panel-left-limit) + var(--panel-right-limit)));
+  --panel-left: clamp(var(--panel-left-limit), var(--trigger-right) - var(--panel-width),
+                      100vw - var(--panel-right-limit) - var(--panel-width));
+  --panel-top: max(var(--trigger-bottom) + 11px, var(--overlay-safe-top) + 7px);
+  --panel-room: max(0px, 100dvh - var(--panel-top) - max(13px, var(--safe-bottom) + 6px) - 2px);
+  --pointer-x: clamp(18px, var(--trigger-middle) - var(--panel-left), var(--panel-width) - 18px);
+  top: var(--panel-top);
+  left: var(--panel-left);
+  width: var(--panel-width);
+}
+
+.overtone-touch-player .playing-stage {
+  padding-inline: var(--safe-left) var(--safe-right);
+}
+
+@media (max-width: 760px) {
+  .modal .modal-inner {
+    padding-inline: max(19px, var(--safe-left)) max(19px, var(--safe-right));
+  }
+}

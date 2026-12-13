@@ -1,0 +1,91 @@
+/* When a compact layout hides its index, show the same indicator next to the title. */
+.track-number ~ .track-info .playing-bars,
+.track-card-grid .playlist-track-position:not(:has(input)) ~ .track-main .playing-bars {
+  display: var(--inline-playing-bars, none);
+}
+.track-number > .playing-bars { vertical-align: middle; }
+.playing-bars {
+  display: inline-flex;
+  flex: none;
+  align-items: flex-end;
+  gap: 2px;
+  width: 10px;
+  height: 12px;
+  color: var(--text);
+}
+.playing-bars > i {
+  width: 2px;
+  height: 100%;
+  background: currentColor;
+  transform-origin: bottom;
+  transform: scaleY(.5);
+}
+.playing-bars > i:nth-child(2) { transform: scaleY(.916667); }
+.playing-bars > i:nth-child(3) { transform: scaleY(.666667); }
+@media (forced-colors: active) {
+  .playing-bars > i { forced-color-adjust: none; background-color: CanvasText; }
+}
+
+.track-leading-action { display: grid; flex: none; }
+.track-leading-action > .icon-button { width: 44px; height: 44px; }
+.track-row > .track-actions > .download-button { margin-inline-start: auto; }
+.track-title-line > :not(.track-title) { flex: none; }
+.track-title-line .track-quality { gap: 3px; }
+.track-title-line .track-badge { padding: 2px 4px; font-size: .68rem; line-height: 1.25; }
+
+.track-row .track-row-end {
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: clamp(5px, 1cqi, 12px);
+  flex: none;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.track-list .track-row .track-row-end > .track-duration.track-duration,
+.track-row .track-row-end > .track-row-size {
+  display: inline-block;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.track-row .track-row-end > .track-duration { min-width: 4ch; }
+.track-row .track-row-size { min-width: 6ch; }
+.track-row .track-row-menu { display: inline-flex; align-items: center; }
+.track-row .track-row-menu .collection-menu-trigger { width: 36px; height: 44px; }
+
+.track-card-grid .track-row > .track-actions { flex-wrap: wrap; }
+
+.download-button[aria-busy="true"]:disabled { opacity: 1; }
+
+/* Compact the trailing controls before they can squeeze out the title. */
+.track-list:not(.home-page *, .search-results *, .track-card-grid) { container: songs / inline-size; }
+@container songs (max-width: 420px) {
+  .track-list > .track-row {
+    --catalog-thumbnail-size: 40px;
+    gap: 6px;
+  }
+  .track-row .track-main { gap: 5px; padding-inline: 0; }
+  .track-row > .track-actions {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: end;
+    gap: 0 3px;
+  }
+  .track-row .track-row-end { grid-area: 1 / 1 / 2 / -1; gap: 4px; }
+  .track-row .track-row-menu { justify-self: end; }
+  .track-row .track-row-menu:last-child { grid-column: 2; }
+}
+@container songs (max-width: 335px) {
+  .track-row { --inline-playing-bars: inline-flex; }
+  .track-row .track-number { display: none; }
+  .track-title-line .track-badge { padding-inline: 3px; }
+}
+@media (max-width: 460px) {
+  .track-list .track-row > .track-actions { gap: 2px; }
+  .track-row .track-row-end { gap: 4px; }
+  .track-row .track-row-menu .collection-menu-trigger { width: 30px; }
+  .home-page-compact .track-list > .track-row > .track-actions { justify-content: end; flex-wrap: wrap; max-width: 9.1rem; }
+}

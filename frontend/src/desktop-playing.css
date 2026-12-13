@@ -1,0 +1,94 @@
+.app-workspace {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100%;
+  margin-inline-start: var(--sidebar-width);
+  padding-bottom: var(--footer-height);
+}
+.app-workspace .content-wrap {
+  grid-area: 2 / 1;
+  min-height: 0;
+  margin-inline-start: 0;
+  padding-bottom: 0;
+}
+.app-workspace:has(.desktop-playing-page:not([inert])) .content-wrap { visibility: hidden; }
+.android-layout .app-workspace { margin-inline-start: 0; }
+@media (max-width: 760px) {
+  .app-workspace { margin-inline-start: 0; }
+}
+/* The artwork spans both rows. Keep controls above it and lyrics below the actual toolbar. */
+.app-workspace > .app-header { grid-area: 1 / 1; }
+.desktop-playing-page {
+  grid-area: 1 / 1 / -1 / -1;
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: subgrid;
+  place-items: stretch;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  isolation: isolate;
+  outline: none;
+}
+.desktop-playing-page .playing-stage {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--background);
+}
+.desktop-playing-page .playing-body {
+  grid-row: 2;
+  --art-size: clamp(106px, min(32vw, 47dvh), 356px);
+  width: min(100%, 1080px);
+  height: 100%;
+  padding: clamp(14px, 3vh, 32px) clamp(22px, 5vw, 76px);
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-content: safe center;
+  align-items: center;
+  gap: clamp(24px, 5vw, 82px);
+  scrollbar-width: none;
+}
+.desktop-playing-page .playing-body::-webkit-scrollbar { display: none; }
+.desktop-playing-page .playing-identity {
+  width: min(100%, max(270px, var(--art-size)));
+  justify-self: center;
+}
+.desktop-playing-page .cover.full-cover { margin-inline: auto; border-radius: 9px; box-shadow: none; }
+.desktop-playing-page .playing-caption {
+  min-height: 7.5rem;
+  padding-top: clamp(14px, 2.2vh, 25px);
+}
+.desktop-playing-page .playing-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 8px;
+}
+.desktop-playing-page .playing-song { display: contents; }
+.desktop-playing-page .playing-song-actions { grid-area: 1 / 2; }
+.desktop-playing-page .playing-details :is(.technical-info, .playing-byline) { grid-column: 1 / -1; }
+.desktop-playing-page .playing-details h1 { font-size: clamp(1.15rem, 1.55vw, 1.55rem); font-weight: 600; line-height: 1.35; }
+.desktop-playing-page .playing-byline { font-size: .94rem; }
+.desktop-playing-page :is(.lyrics-section, .lyrics-placeholder) { height: clamp(136px, 52dvh, 460px); }
+.desktop-playing-page .lyrics-placeholder { display: grid; align-content: center; min-height: 130px; }
+.desktop-playing-page .lyrics-placeholder .lyric-add { justify-self: start; }
+.playing-page.desktop-playing-page .lyric-lines :is(button, button[data-distance], p) {
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  line-height: 1.5;
+  font-weight: 500;
+  padding-block: clamp(8px, 1.4vh, 15px);
+}
+.desktop-playing-page.playing-page .lyric-lines button.lyric-current { font-weight: 650; }
+
+/* Keep adjacent lines and unsung words equally subdued, including on hover. */
+.desktop-playing-page { --lyric-unsung: #929297; }
+html[data-theme="light"] .desktop-playing-page { --lyric-unsung: #5c5c5b; }
+.desktop-playing-page .lyric-lines.timed-lyrics button:not(.lyric-current),
+.desktop-playing-page .lyric-lines .lyric-word-pending { color: var(--lyric-unsung); }

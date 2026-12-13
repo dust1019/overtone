@@ -1,0 +1,114 @@
+:root {
+  --floating-fill: var(--panel);
+  --floating-blur: none;
+  --art-opacity: 0;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root {
+      --floating-fill: color-mix(in srgb, var(--panel) 90%, transparent);
+      --floating-blur: blur(10px);
+      --art-opacity: .12;
+    }
+  }
+}
+
+.app-layout { background: var(--background); }
+.sidebar, .app-header { background: var(--sidebar); }
+.app-header { box-shadow: inset 0 -1px var(--line); }
+.app-layout:not(.android-layout) .app-workspace > .app-header {
+  background: transparent;
+  box-shadow: none;
+}
+.detail-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 var(--footer-height);
+  overflow: hidden;
+  pointer-events: none;
+}
+.detail-backdrop > .cover {
+  position: absolute;
+  inset: -20px;
+  width: auto;
+  aspect-ratio: auto;
+  background: transparent;
+  filter: grayscale(1) blur(14px);
+  opacity: .21;
+}
+.detail-backdrop img { object-position: 50% 32%; }
+.detail-backdrop:not(:empty)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent, var(--background) min(75%, 580px));
+}
+html[data-theme="light"] .detail-backdrop > .cover { opacity: .13; }
+@media (min-width: 761px) {
+  .app-layout:not(.android-layout) .app-workspace {
+    position: relative;
+  }
+  .app-layout:not(.android-layout) .app-workspace > .app-header {
+    min-height: 68px;
+    padding-block: 8px;
+  }
+  .windows-shell .app-layout:not(.android-layout) .app-workspace > .app-header { min-height: 62px; }
+  .app-layout:not(.android-layout) .app-header .apk-link {
+    border: 1px solid var(--line);
+    background: var(--panel);
+    white-space: nowrap;
+  }
+  .desktop-detail-backdrop { z-index: 0; }
+  .desktop-detail-backdrop:not(:empty) ~ .content-wrap { position: relative; z-index: 1; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .detail-backdrop { display: none; }
+}
+:is(.global-search, .overtone-library-stats, .overtone-entity-meta,
+    .overtone-profile, .setting-list, .offline-cache, .entity-list) {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+/* Blur a decorative layer so fixed children stay anchored to the viewport. */
+.bottom-shell, .queue-drawer { background: transparent; }
+.bottom-shell::before, .queue-drawer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--floating-fill);
+  -webkit-backdrop-filter: var(--floating-blur);
+  backdrop-filter: var(--floating-blur);
+}
+.bottom-shell .mobile-nav { background: var(--sidebar); border-top-color: var(--line); }
+.bottom-shell .compact-playback-bar { background: transparent; }
+.playing-page .playing-art-background { opacity: var(--art-opacity); }
+
+dialog.modal, dialog.route-popover, .search-options, .overtone-touch-player .touch-queue {
+  background: var(--floating-fill);
+  border-color: var(--line);
+  -webkit-backdrop-filter: var(--floating-blur);
+  backdrop-filter: var(--floating-blur);
+}
+dialog.route-popover::before { background: var(--panel); border-color: var(--line); }
+.overtone-touch-player .touch-queue {
+  padding: 6px 8px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+@media (forced-colors: active) {
+  :root {
+    --floating-fill: Canvas;
+    --floating-blur: none;
+    --art-opacity: 0;
+  }
+  .sidebar-nav .nav-link.is-active, .mobile-nav .nav-link.is-active, .track-row[aria-current=true] {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+}

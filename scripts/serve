@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname -- "${BASH_SOURCE[0]}")/.."
+export DATA_ROOT="${DATA_ROOT:-/data}"
+export MUSIC_ROOT="${MUSIC_ROOT:-/music}"
+export MYMUSIC_ORIGIN="${MYMUSIC_ORIGIN:-https://music.example.com:8443}"
+export MYMUSIC_LAN_ORIGIN="${MYMUSIC_LAN_ORIGIN-http://192.168.50.20:38222}"
+export MYMUSIC_WEB_ROOT="${MYMUSIC_WEB_ROOT:-$PWD/frontend/dist}"
+python_bin="${MYMUSIC_PYTHON:-$DATA_ROOT/cache/mymusic-venv/bin/python}"
+caddy_bin="${MYMUSIC_CADDY:-$DATA_ROOT/cache/toolchains/caddy/caddy}"
+backend_port="${MYMUSIC_BACKEND_PORT:-8000}"
+export MYMUSIC_UPSTREAM="127.0.0.1:$backend_port"
+if [[ ! -v MYMUSIC_TRUSTED_PROXY_IPS && -f "$DATA_ROOT/config/trusted-proxy-ips" ]]; then
+    export MYMUSIC_TRUSTED_PROXY_IPS
+    MYMUSIC_TRUSTED_PROXY_IPS="$(<"$DATA_ROOT/config/trusted-proxy-ips")"
+fi
+
+if [[ ! -f "$MYMUSIC_WEB_ROOT/index.html" ]]; then
+    printf '%s\n' 'Build the Web client before starting MyMusic.' >&2
+    exit 1
+fi
+
+backend_pid=
+gateway_pid=
+stop() {
+    [[ -z "$gateway_pid" ]] || kill "$gateway_pid" 2>/dev/null || true
+    [[ -z "$backend_pid" ]] || kill "$backend_pid" 2>/dev/null || true
+    wait 2>/dev/null || true
+}
+trap stop EXIT
+trap 'exit 0' INT TERM
+
+# Keep glibc from retaining per-thread arenas and large, short-lived image buffers.
+MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-1}" MALLOC_TRIM_THRESHOLD_="${MALLOC_TRIM_THRESHOLD_:-65536}" \
+    MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-65536}" \
+    "$python_bin" -m uvicorn backend.app:app --host 127.0.0.1 --port "$backend_port" \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-access-log &
+backend_pid=$!
+GOGC="${GOGC:-30}" GOMAXPROCS="${GOMAXPROCS:-2}" \
+    XDG_CONFIG_HOME="$DATA_ROOT/cache/caddy/config" XDG_DATA_HOME="$DATA_ROOT/cache/caddy/data" \
+    "$caddy_bin" run --config deploy/Caddyfile --adapter caddyfile &
+gateway_pid=$!
+wait -n "$backend_pid" "$gateway_pid"

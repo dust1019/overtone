@@ -1,0 +1,21 @@
+.avatar-crop .modal-inner { justify-items: stretch; }
+.avatar-crop p { margin: 0; }
+.avatar-crop canvas {
+  width: min(100%, 280px, 44dvh);
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+  border-radius: 50%;
+  outline: 1px solid var(--line);
+  background: var(--background);
+  touch-action: none;
+  cursor: grab;
+}
+.avatar-crop canvas:focus-visible { outline: 2px solid var(--accent); }
+.avatar-crop canvas:active { cursor: grabbing; }
+.avatar-zoom { display: flex; gap: 12px; align-items: center; }
+.avatar-zoom input { flex: 1; min-width: 0; accent-color: var(--accent-fill); }
+.avatar-crop .inline-actions { justify-content: flex-end; }
+@media (max-width: 760px) {
+  .avatar-crop { max-width: 100%; }
+}

@@ -1,0 +1,6 @@
+name = "backend"
+description = "Maintain MyMusic library, auth, SQMusic, downloads and service API."
+developer_instructions = """
+遵循 AGENTS.md。负责 backend/，保护 API、媒体访问和用户数据隔离。NAS 扫描与播放保持只读。改名、删除等操作由服务端校验权限、目标文件及受影响的配套文件。取消收藏、从歌单移除或清理设备缓存不得删除 NAS 原文件。永久下载状态需持久化，核对实际入库结果后再标记完成。
+SQMusic 运行时使用 REST。核对接口时，可用只读 MCP、现有适配器和隔离测试。缺少 MCP 时继续查证，必要时在授权范围内只读核对真实服务。区分模拟结果与实测，未证实的端点和字段注明未知。
+"""
